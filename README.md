@@ -22,7 +22,7 @@ and tells you whether the evidence supports it, contradicts it — or honestly s
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Node](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-504_passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-524_passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **🎬 [Demo video](https://github.com/Shoaib1M/NewsChecker_v2/blob/main/docs/media/launch.mp4) · 📖 [How it works](#-how-it-works) · 📊 [What I measured](#-what-i-measured) · 🚀 [Run it locally](#-run-it-locally)**
@@ -68,7 +68,7 @@ So NewsChecker works like a careful researcher:
 | 🧾 **Grounded explanations** | Gemini writes a short cited explanation; every sentence must be **entailed by the source it cites** or it's dropped. It runs after the verdict and can't change it — and there's a test proving that. |
 | ⚖️ **Credibility-aware** | Sources are weighted by tier (primary → fact-check → reporting → reference) and counted by **independent publisher**, not by article. |
 | 🧭 **Nine honest verdicts** | Supported, contradicted and mixed — but also *"no credible source reports this"*, *"reported as planned, not yet done"*, *"subjective"*, and *"insufficient evidence"*, which is always about my system, never about your claim. |
-| 🧪 **Tested and measured** | 480 offline Python tests + 24 server tests, no network or model downloads. A live benchmark on real headlines, with results reported honestly — including the null ones. |
+| 🧪 **Tested and measured** | 500 offline Python tests + 24 server tests, no network or model downloads. A live benchmark on real headlines, with results reported honestly — including the null ones. |
 
 ---
 
@@ -332,7 +332,7 @@ was lead me to the NLI problem above.
 | **Frontend** | React 19 · Vite · vanilla CSS · Lucide icons |
 | **Data sources** | Google News RSS & Wikipedia (no key) · The Guardian, GNews, NewsAPI (optional keys) · DuckDuckGo (fallback) |
 | **Database** | MongoDB (Atlas free tier works) |
-| **Testing** | pytest (480 offline tests) · Node test runner (24) · ESLint · live benchmark scripts |
+| **Testing** | pytest (500 offline tests) · Node test runner (24) · ESLint · live benchmark scripts |
 
 ---
 
@@ -399,7 +399,7 @@ appear. Every switch (`SEMANTIC_PASSAGES`, `EXPLANATIONS_ENABLED`, `NLI_MODEL`, 
 ### 4. Test
 
 ```powershell
-cd ml-service; .\.venv\Scripts\python.exe -m pytest -q    # 480 tests, offline
+cd ml-service; .\.venv\Scripts\python.exe -m pytest -q    # 500 tests, offline
 cd server; npm test                                        # 24 tests
 cd client; npm run lint; npm run build
 ```
@@ -482,10 +482,11 @@ NewsChecker_v2/
 │   ├── passage_retriever.py        MiniLM embeddings + reciprocal rank fusion
 │   ├── nli_service.py              DeBERTa NLI with label-safety and float32
 │   ├── evidence_pipeline.py        orchestration, stance rules, aboutness check
+│   ├── contradiction_check.py      is this refutation about the same event?
 │   ├── evidence_aggregator.py      tier weighting, publishers, absence of coverage
 │   ├── explainer.py                Gemini explanation + NLI faithfulness filter
 │   ├── news_benchmark.py           live benchmark on today's headlines
-│   └── tests/                      480 offline tests
+│   └── tests/                      500 offline tests
 ├── scripts/                   demo_warmup.ps1 · run_rag_benchmark.ps1
 └── docs/                      screenshots · benchmarks · demo script
 ```
@@ -505,7 +506,8 @@ NewsChecker_v2/
 
 ## ⚠️ Known limitations
 
-- **Dates trip up NLI.** *"Russia gained ground in August"* can read as contradicting *"Russia invaded in February 2022"*.
+- **Dated claims often end in "insufficient evidence".** A refutation that only disagrees about a date it never states is now withdrawn, so *"Russia invaded Ukraine in February 2022"* is no longer called false. It isn't confirmed either unless a source states the date.
+- **Myth articles can read as support.** *"'We only use 10% of our brains': how a health fact is a myth"* quotes the myth, and NLI can take the quote as agreement.
 - **Same subject ≠ same event.** *"Crash closes Route 44"* can contradict a claim about Route 209, and an unrelated article about the same person can still be read as taking a side (one slipped into the screenshot above).
 - **Short headlines can produce weak queries**, letting loosely related articles into the pool.
 - **Coverage depends on free news APIs.** Rate limits and blocked providers mean thinner evidence — the result page always says when that happens.
@@ -514,7 +516,7 @@ NewsChecker_v2/
 
 ## 🗺️ What's next
 
-- A date- and referent-aware contradiction rule (Route 44 ≠ Route 209; "August" ≠ "February 2022").
+- Referent checks for undated claims (Route 44 ≠ Route 209); dated claims have one.
 - A labelled set of *real* misinformation for benchmarking, instead of corrupted headlines.
 - Better query generation for short headlines.
 - A permanent hosted demo once the ML service has a home with enough RAM.
