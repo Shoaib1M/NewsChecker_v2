@@ -34,6 +34,7 @@ from claim_recency import (
     resolve_mode,
 )
 from claim_verifier import classify_source, resolve_publisher_host
+from contradiction_check import genuine_contradiction
 from evidence_aggregator import ClassifiedEvidence, compute_stance
 from nli_service import get_nli_service
 from passage_retriever import claim_similarity, get_passage_ranker, min_similarity
@@ -131,6 +132,11 @@ STANCE_THRESHOLD = 0.35
 # position; otherwise the honest label is "unclear". Without it, 0.88 against
 # 0.72 read as a confident "supports".
 STANCE_DOMINANCE = 1.6
+
+
+# How many of a document's contradicting passages are checked for being about
+# the claim's own event before the position is withdrawn.
+MAX_CONTRADICTIONS_CHECKED = 3
 
 
 def decide_stance(
@@ -472,6 +478,30 @@ def run_pipeline(
                 stance_note = (
                     f"is not about the claim (similarity {unrelated:.2f})"
                 )
+
+        # Two true sentences about different events look incompatible to NLI.
+        # Any one passage genuinely refuting the claim is enough to keep the
+        # position, so the strongest few are tried in turn. Like the other
+        # checks, this only withdraws. See contradiction_check.
+        if stance == "contradicts":
+            candidates = sorted(
+                (i for i in usable if nli_scores[i]["contradiction"] > STANCE_THRESHOLD),
+                key=lambda i: nli_scores[i]["contradiction"], reverse=True,
+            )[:MAX_CONTRADICTIONS_CHECKED]
+            reason = ""
+            for i in candidates:
+                genuine, why = genuine_contradiction(
+                    claim, passages[i], (title, snippet), doc.get("published"),
+                    nli_service.score_many, STANCE_THRESHOLD, claim_similarity,
+                )
+                if genuine:
+                    best_sentence = passages[i]
+                    contradiction_score = nli_scores[i]["contradiction"]
+                    break
+                reason = reason or why
+            else:
+                stance = "unclear"
+                stance_note = reason
 
         # Entailment has no clock. "India's prime minister resigned on Tuesday"
         # entails "the prime minister resigned this morning" perfectly — and if
