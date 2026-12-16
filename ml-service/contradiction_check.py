@@ -107,14 +107,15 @@ _relevance = RelevanceFilter()
 def _mentions_named_things(claim: str, text: str) -> bool:
     """True when every multi-word name in ``claim`` is at least partly in ``text``.
 
-    One word of the name is enough ("T20 World Cup" for "Cricket World Cup"),
-    and the relevance filter's aliases count ("US" for "United States").
+    Half the name is enough ("T20 World Cup" for "Cricket World Cup"), and the
+    relevance filter's aliases count ("US" for "United States").
     Single-word names are not required: they are often the thing being
     replaced, as when "India won" refutes "Pakistan won".
     """
     words = _subject_terms(text)
     for name in decompose_claim(claim).primary_entities:
-        if " " not in name or _subject_terms(name) & words:
+        terms = _subject_terms(name)
+        if " " not in name or len(terms & words) * 2 >= len(terms):
             continue
         probes = _relevance._ENTITY_VARIANTS.get(name.lower(), [])
         if not any(re.search(pattern, text, 0 if exact else re.IGNORECASE)

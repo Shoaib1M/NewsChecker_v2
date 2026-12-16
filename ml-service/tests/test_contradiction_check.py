@@ -63,7 +63,9 @@ class TestDates(unittest.TestCase):
         self.assertFalse(check(
             WORLD_CUP,
             "India's only defeat came in 2024/25, when New Zealand won 3-0.",
-            scorer(0.0, 0.94), title="Has India ever won a Test series in New Zealand?"))
+            scorer(0.0, 0.94),
+            # "Cricket News" is the syndicator, not the Cricket World Cup.
+            title="Has India ever won a Test series in New Zealand? Add Cricket News"))
 
     def test_an_alias_counts_as_the_name(self):
         self.assertTrue(check("The United States banned Google in 2024",
