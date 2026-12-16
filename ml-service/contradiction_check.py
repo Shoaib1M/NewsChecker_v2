@@ -28,7 +28,9 @@ THE TWO CHECKS:
   2. Date, for a claim naming one year. The passage is scored again against
      the claim without its date. If it now agrees, the date was the whole
      disagreement, which is a refutation only if the passage states a
-     different date. Otherwise the document has to belong to the claimed year.
+     different date. Otherwise the document has to belong to the claimed year
+     and mention the named things the claim is about: "India's only defeat
+     came in 2024/25" shares a year with a 2024 World Cup claim, not an event.
 
 WHAT THIS DOES *NOT* DO:
 It only withdraws a contradiction. A passage that agrees once the date is
@@ -42,6 +44,8 @@ from datetime import datetime, timezone
 from typing import Callable, Sequence
 
 from article_extractor import _PASSAGE_STOPWORDS
+from claim_decomposer import decompose_claim
+from relevance_filter import RelevanceFilter
 
 _MONTH = (r"(?:january|february|march|april|may|june|july|august|september|"
           r"october|november|december)")
@@ -97,6 +101,28 @@ def shares_subject(claim: str, text: str) -> bool:
     return len(terms & _subject_terms(text)) >= needed
 
 
+_relevance = RelevanceFilter()
+
+
+def _mentions_named_things(claim: str, text: str) -> bool:
+    """True when every multi-word name in ``claim`` is at least partly in ``text``.
+
+    One word of the name is enough ("T20 World Cup" for "Cricket World Cup"),
+    and the relevance filter's aliases count ("US" for "United States").
+    Single-word names are not required: they are often the thing being
+    replaced, as when "India won" refutes "Pakistan won".
+    """
+    words = _subject_terms(text)
+    for name in decompose_claim(claim).primary_entities:
+        if " " not in name or _subject_terms(name) & words:
+            continue
+        probes = _relevance._ENTITY_VARIANTS.get(name.lower(), [])
+        if not any(re.search(pattern, text, 0 if exact else re.IGNORECASE)
+                   for pattern, exact in probes):
+            return False
+    return True
+
+
 def _states_another_date(claim: str, year: str, passage: str) -> bool:
     years = set(_YEAR.findall(passage))
     if years and year not in years:
@@ -147,6 +173,8 @@ def genuine_contradiction(
             return True, ""
         return False, f"does not say when, so it cannot dispute {year}"
 
+    if not _mentions_named_things(claim, text):
+        return False, "is about a different event"
     # A future year appears in no article's dateline, so it is not required.
     if int(year) > datetime.now(timezone.utc).year:
         return True, ""

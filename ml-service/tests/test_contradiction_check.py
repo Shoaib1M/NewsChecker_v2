@@ -59,6 +59,17 @@ class TestDates(unittest.TestCase):
             scorer(0.0, 1.0), title="Australia dump India out of Women's T20 World Cup",
             published=datetime(2026, 6, 28, tzinfo=timezone.utc)))
 
+    def test_sharing_only_the_year_is_not_sharing_the_event(self):
+        self.assertFalse(check(
+            WORLD_CUP,
+            "India's only defeat came in 2024/25, when New Zealand won 3-0.",
+            scorer(0.0, 0.94), title="Has India ever won a Test series in New Zealand?"))
+
+    def test_an_alias_counts_as_the_name(self):
+        self.assertTrue(check("The United States banned Google in 2024",
+                              "US regulators said in 2024 that no ban exists.",
+                              scorer(0.0, 0.98)))
+
     def test_the_real_winner_still_refutes(self):
         self.assertTrue(check(
             "Pakistan won the 2024 T20 Cricket World Cup",
