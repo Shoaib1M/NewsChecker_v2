@@ -1,8 +1,8 @@
 <div align="center">
 
-[![NewsChecker launch video: "The Great Wall of China is visible from the Moon" is checked live and contradicted by NASA and Britannica](docs/media/launch.webp)](https://github.com/Shoaib1M/NewsChecker_v2/blob/main/docs/media/launch.mp4)
+[![NewsChecker demo video: "A day on Venus is longer than a year on Venus" comes back supported, "The Great Wall of China is visible from the Moon" comes back contradicted, then the six steps behind the verdict](docs/media/launch.webp)](https://github.com/Shoaib1M/NewsChecker_v2/blob/main/docs/media/launch.mp4)
 
-<sub>▶ Click the video to watch it with sound. Real results from a local run on 16 Dec 2026; the ~31-second search is sped up and highlights are added.<br>Music: Sascha Ende, <a href="https://ende.app/en">ende.app</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</sub>
+<sub>▶ Click the video to watch it with sound. 78 seconds: two checks, then how it works. Real results from local runs on 16 Dec 2026; searches are sped up, highlights are added and stray <code>&amp;nbsp;</code> codes are cleaned up.<br>Music: Sascha Ende, <a href="https://ende.app/en">ende.app</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</sub>
 
 </div>
 
