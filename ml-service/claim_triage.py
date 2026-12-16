@@ -224,6 +224,44 @@ _IRREGULAR_VERBS = frozenset({
 })
 
 
+# Verbs common in short claims that carry no tense ending ("Vaccines cause
+# autism", "Cats sleep"). Only consulted for claims of two or three words.
+_SHORT_CLAIM_VERBS = frozenset({
+    "cause", "cure", "prevent", "contain", "produce", "make", "have", "need",
+    "eat", "drink", "kill", "hate", "love", "like", "fear", "help", "hurt",
+    "harm", "work", "exist", "live", "die", "sleep", "fly", "swim", "run",
+    "float", "sink", "burn", "freeze", "melt", "boil", "spoil", "rot", "grow",
+    "shrink", "bite", "see", "hear", "feel", "smell", "taste", "spread",
+    "emit", "absorb", "reduce", "increase", "improve", "damage", "affect",
+    "predate", "orbit", "lay", "give", "use", "own", "win", "lose", "carry",
+})
+
+
+def _short_text_asserts(tokens: list[str]) -> bool:
+    """True when two or three words still form a subject and a verb.
+
+    "Bananas are radioactive" is a complete claim; "unemployment rate
+    figures" is a topic. Word count cannot tell them apart, and the looser
+    shape test used for longer text reads every plural noun as a verb, so a
+    verb has to appear AFTER the first word and be recognisable as one.
+    """
+    for index, token in enumerate(tokens[1:], start=1):
+        word = token.lower()
+        stems = {word, word[:-1], word[:-2]} if word.endswith(("s", "d")) else {word}
+        if stems & _SHORT_CLAIM_VERBS or word in _IRREGULAR_VERBS:
+            return True
+        last = index == len(tokens) - 1
+        if not last and _COPULA.fullmatch(word):
+            return True
+        if len(word) > 4 and word.endswith("ed"):
+            return True
+        # "Apple acquires Netflix": an -s word between two others.
+        if not last and len(word) > 3 and re.search(r"[^s]s$", word) \
+                and not tokens[0].lower().endswith("s"):
+            return True
+    return False
+
+
 def _wordlike(token: str) -> bool:
     """True for tokens that plausibly belong to a natural language.
 
@@ -295,7 +333,7 @@ def triage_claim(statement: str) -> ClaimTriage:
             ),
         )
 
-    if len(tokens) < 4:
+    if len(tokens) < 4 and not _short_text_asserts(tokens):
         return ClaimTriage(
             kind="not_a_claim",
             claim_type="incomplete claim",
