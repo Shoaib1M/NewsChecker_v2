@@ -42,6 +42,7 @@ from numeric_consistency import conflicting_quantity
 from providers import SearchResult
 from providers.registry import search_all_providers
 from query_generator import QueryGenerator
+from quoted_claim import asserts_claim
 from relevance_filter import RelevanceFilter
 
 
@@ -424,13 +425,20 @@ def run_pipeline(
                 assertive = [
                     i for i in usable
                     if not _CLAIM_REPORTING_FRAME.search(passages[i])
-                ] or usable
+                    and asserts_claim(claim, passages[i], title)
+                ]
 
-                support_idx = max(assertive, key=lambda i: nli_scores[i]["entailment"])
+                # With nothing assertive, the document only repeats the claim,
+                # so it has no support to offer.
+                support_idx = max(
+                    assertive or usable, key=lambda i: nli_scores[i]["entailment"]
+                )
                 contradiction_idx = max(
                     usable, key=lambda i: nli_scores[i]["contradiction"]
                 )
-                support_score = nli_scores[support_idx]["entailment"]
+                support_score = (
+                    nli_scores[support_idx]["entailment"] if assertive else 0.0
+                )
                 contradiction_score = nli_scores[contradiction_idx]["contradiction"]
                 best_idx = (
                     support_idx if support_score >= contradiction_score
