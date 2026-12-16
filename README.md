@@ -1,5 +1,13 @@
 <div align="center">
 
+[![NewsChecker demo video: "A day on Venus is longer than a year on Venus" comes back supported, "The Great Wall of China is visible from the Moon" comes back contradicted, then the six steps behind the verdict](docs/media/launch.webp)](https://github.com/Shoaib1M/NewsChecker_v2/blob/main/docs/media/launch.mp4)
+
+<sub>▶ Click the video to watch it with sound. 78 seconds: two checks, then how it works. Real results from local runs on 16 Dec 2026; searches are sped up, highlights are added and stray <code>&amp;nbsp;</code> codes are cleaned up.<br>Music: Sascha Ende, <a href="https://ende.app/en">ende.app</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</sub>
+
+</div>
+
+<div align="center">
+
 #  NewsChecker v2
 
 ### Evidence-first fact-checking with hybrid retrieval, NLI verification and grounded explanations
@@ -17,7 +25,7 @@ and tells you whether the evidence supports it, contradicts it — or honestly s
 ![Tests](https://img.shields.io/badge/tests-504_passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-**🎬 [Demo video](#) · 📖 [How it works](#-how-it-works) · 📊 [What I measured](#-what-i-measured) · 🚀 [Run it locally](#-run-it-locally)**
+**🎬 [Demo video](https://github.com/Shoaib1M/NewsChecker_v2/blob/main/docs/media/launch.mp4) · 📖 [How it works](#-how-it-works) · 📊 [What I measured](#-what-i-measured) · 🚀 [Run it locally](#-run-it-locally)**
 
 <img src="docs/screenshots/02-result.png" alt="NewsChecker result page: the claim 'Bill Gates put microchips in COVID-19 vaccines' is contradicted with high confidence by four independent publishers, with an NLI-checked explanation citing its sources" width="860">
 
